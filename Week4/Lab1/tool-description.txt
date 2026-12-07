@@ -1,0 +1,2 @@
+Tool Name: get_repair_job_status
+Tool Description: Call this tool whenever a customer asks about the current status of a specific repair job, including repair progress, insurer or surveyor approval, parts availability, estimated completion date, outstanding actions, or next steps. Use the repair job ID to retrieve the latest authorised repair-job information. Do not infer or invent current repair status without using this tool. If the job cannot be found, or the returned information is missing, conflicting, or unreliable, escalate the case to a human.
