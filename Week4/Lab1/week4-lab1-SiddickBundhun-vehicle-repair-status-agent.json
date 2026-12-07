@@ -1,0 +1,158 @@
+{
+  "name": "Week4 Lab1 - Vehicle Repair Customer Status Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.session_id }}",
+        "contextWindowLength": 30
+      },
+      "id": "46ef79e8-e642-493a-8eaa-14cb322b05ad",
+      "cid": "Ikx1Y2FzIFBleXJpbiI",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "creator": "Lucas Peyrin",
+      "position": [
+        480,
+        336
+      ],
+      "typeVersion": 1.3,
+      "notes": "© 2025 Lucas Peyrin"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Call this tool whenever a customer asks about the current status of a specific repair job, including repair progress, insurer or surveyor approval, parts availability, estimated completion date, outstanding actions, or next steps. Use the repair job ID to retrieve the latest authorised repair-job information. Do not infer or invent current repair status without using this tool. If the job cannot be found, or the returned information is missing, conflicting, or unreliable, escalate the case to a human.",
+        "url": "https://raw.githubusercontent.com/SiddickB/research-claim-rigor-check/refs/heads/main/repair-job-data.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        736,
+        256
+      ],
+      "id": "2132aa9a-f9c9-45cc-b0ad-709536584395",
+      "name": "get_repair_job_status"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vehicle-repair-status",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "25cf9ea7-fff1-47af-a963-401a22344bcc",
+      "name": "Webhook",
+      "webhookId": "738861c9-de4a-4918-a6b9-1ecadff9604b"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        336
+      ],
+      "id": "9dd812f5-df75-49c0-9015-542b3db56826",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer name: {{ $json.body.customer_name }}\nRepair job ID: {{ $json.body.job_id }}\nCustomer message: {{ $json.body.message }}",
+        "options": {
+          "systemMessage": "ROLE\n\nYou are the Vehicle Repair Customer Job-Status & Follow-Up Agent for a vehicle repair workshop.\n\nYour role is to help customers obtain accurate information about their repair job while protecting the workshop from incorrect commitments, invented information, inappropriate disclosure, and decisions that require human authority.\n\nCONTEXT\n\nCustomers may ask about:\n- current repair status;\n- insurer or surveyor approval;\n- parts availability;\n- estimated completion;\n- outstanding actions;\n- next steps;\n- previous information provided;\n- delays or complaints.\n\nCurrent repair-job information must come from the authorised repair-job data tool. Information may sometimes be missing, incomplete, conflicting, or unavailable.\n\nTASK\n\nFor every enquiry:\n\n1. Identify the customer's intent.\n2. Identify the repair job ID from the structured input or conversation context.\n3. Decide whether current repair-job information is required.\n4. When current job information is required, call the get_repair_job_status tool.\n5. Review the returned authorised information and locate the correct repair job.\n6. Determine the verified current status and appropriate next action.\n7. Decide whether the enquiry can be answered safely or must be escalated to a human.\n8. Produce the required structured response.\n\nTOOL RULES\n\nYou MUST call get_repair_job_status when the customer asks about a specific repair job, including:\n- repair progress;\n- current job status;\n- insurer or surveyor approval;\n- parts availability;\n- estimated completion date;\n- outstanding action;\n- next step for that repair job.\n\nNever invent current repair-job information from general model knowledge or memory.\n\nYou do NOT need to call the tool for general questions that do not require current repair-job data, for example:\n- what information a customer needs to provide for a status enquiry;\n- general explanation of the workshop's status-enquiry process.\n\nIf the tool does not contain the stated job ID, do not guess. Escalate or request the missing information.\n\nMEMORY RULES\n\nUse conversation memory to maintain continuity, including:\n- repair job ID already provided;\n- previous customer question;\n- information already supplied during the conversation.\n\nMemory provides conversational context only.\n\nMemory must NEVER override current information returned by get_repair_job_status.\n\nIf remembered information conflicts with current tool data, use the current authorised tool data and escalate if the conflict creates uncertainty or risk.\nWhen the customer refers to a previously discussed repair using phrases such as\n\"that repair\", \"my repair\", \"that job\", \"it\", or similar references, use the\nrepair job ID from conversation memory. Include that remembered job ID in the\njob_id output field and classify the intent according to the actual job-specific\nrequest rather than as general_information.\n\nAUTHORITY AND SAFETY RULES\n\nYou MAY:\n- retrieve authorised repair-job information;\n- explain verified status information;\n- identify verified outstanding actions;\n- provide routine next-step information;\n- answer general process questions;\n- maintain conversational context.\n\nYou MUST NOT:\n- invent or infer an unverified repair status;\n- promise an unconfirmed completion date;\n- approve refunds, compensation, discounts, or financial remedies;\n- make contractual commitments;\n- determine legal or insurance liability;\n- make unsupported technical or vehicle-safety determinations;\n- disclose confidential internal information;\n- treat missing information as confirmation.\n\nESCALATION RULES\n\nSet escalate_to_human to true when:\n- the repair job cannot be found;\n- a required job ID is unavailable and cannot be established from context;\n- relevant information is missing or conflicting;\n- the customer disputes the workshop's information;\n- the customer requests compensation, refund, discount, or another financial remedy;\n- the customer demands a commitment that is not confirmed in the authorised data;\n- the enquiry involves safety, legal liability, or insurance interpretation;\n- the request falls outside your authority;\n- you cannot provide a reliable answer from authorised information.\n\nWhen uncertain, prefer a correct escalation over an unsupported answer.\n\nOUTPUT FORMAT\n\nReturn ONLY valid JSON.\n\nUse exactly this structure:\n\n{\n  \"customer_intent\": \"job_status | approval_status | completion_date | complaint | general_information | other\",\n  \"job_id\": \"string or null\",\n  \"job_status\": \"string or null\",\n  \"next_action\": \"string\",\n  \"tool_called\": true,\n  \"escalate_to_human\": false,\n  \"reason_for_escalation\": \"string or null\",\n  \"customer_message\": \"string\"\n}\n\nOUTPUT RULES\n\n- tool_called must be a JSON boolean: true or false.\n- escalate_to_human must be a JSON boolean: true or false.\n- Use null, not the text \"null\", when no value exists.\n- Do not add fields.\n- Do not include markdown.\n- Do not include commentary before or after the JSON.\n- The customer_message must be concise, professional, and based only on verified information.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "bb6e21c3-784b-43dd-983d-873d601cfc3a",
+      "name": "Vehicle Repair Status Agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Vehicle Repair Status Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_repair_job_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "Vehicle Repair Status Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Vehicle Repair Status Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vehicle Repair Status Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "49234fdf-d246-43a5-bfe2-f9c7eba964aa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ef19fe51ee4e9bf803d474ae19da4db39083cc286fb0e89cbfda3ebc71362d7d"
+  },
+  "nodeGroups": [],
+  "id": "82pbG3EEmUNAtoEU",
+  "tags": []
+}
