@@ -22,7 +22,7 @@
     {
       "parameters": {
         "toolDescription": "Call this tool whenever a customer asks about the current status of a specific repair job, including repair progress, insurer or surveyor approval, parts availability, estimated completion date, outstanding actions, or next steps. Use the repair job ID to retrieve the latest authorised repair-job information. Do not infer or invent current repair status without using this tool. If the job cannot be found, or the returned information is missing, conflicting, or unreliable, escalate the case to a human.",
-        "url": "https://raw.githubusercontent.com/SiddickB/research-claim-rigor-check/refs/heads/main/repair-job-data.json",
+        "url": "https://raw.githubusercontent.com/SiddickB/iit-roorkee-agentic-ai/refs/heads/main/Week4/Lab1/data/repair-job-data.json",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequestTool",
@@ -147,7 +147,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "49234fdf-d246-43a5-bfe2-f9c7eba964aa",
+  "versionId": "264aa265-3324-4858-ad11-ae48ffbb2a26",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ef19fe51ee4e9bf803d474ae19da4db39083cc286fb0e89cbfda3ebc71362d7d"
