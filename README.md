@@ -1,26 +1,134 @@
-README_2
-research-claim-rigor-check
-By SiddickB, developed in collaboration with Claude (Anthropic).
-A Claude Skill that catches a specific, common failure in academic writing: a claim that sounds rigorous, cites the right things, and still doesn't follow from what the underlying methodology actually measures.
-Origin
-This skill wasn't designed abstractly. It was extracted from a real catch: while drafting a doctoral (DBA) research proposal, a contribution claim stated that a threshold-based readiness score would "directly protect SME and public capital... from digital transformation attempts that would otherwise fail." The proposal's own methodology only measured a self-reported readiness score — it never collected investment return, business outcome, or ROI data anywhere. The claim had quietly drifted from what was measured to what it implied.
-That specific catch — construct in, different construct out — turned out to be a repeatable pattern, not a one-off. Tracing it back further found the same drift sitting in the root research question itself, not just its downstream restatements in the abstract and contribution section. This skill generalizes that method: identify the exact claim, trace it to the exact analysis that's supposed to produce it, and check whether the outcome and the confidence language actually match.
-Developed in collaboration with Claude (Anthropic) through iterative use on a real document, not designed in the abstract and tested afterward.
-What it does
-For every claim of a finding, contribution, or effect in a document, the skill walks through:
-Identify the exact claim — outcome named, strength of relationship implied.
-Find the exact source — which analysis or dataset is this supposed to rest on.
-Check the outcome match — does the claim's outcome match what the method actually measures, or has it drifted to an adjacent-sounding proxy?
-Check the confidence match — does "causes," "ensures," or "identified" match what a correlational, cross-sectional, or not-yet-run analysis can actually support?
-Trace to the root, not just its restatements — a claim usually appears first precisely (in a research question or hypothesis) and again loosely (in the abstract, background, contribution). Fixing the loose copies while leaving the root imprecise re-infects everything downstream.
-Cross-reference for consistency — the same claim should be equally hedged everywhere it appears. A correctly-hedged limitations section next to an overclaimed contribution section is itself a defect.
-Check the "so what" extension — a practical or policy recommendation built on a finding often needs its own evidence the study doesn't have.
-See SKILL.md for the full method and the specific trigger-word list used to find candidate claims.
-What it's not
-Not a grammar or style checker.
-Not a substitute for a fresh, context-free reader — this method still runs on the same context that helped produce the document, so it's much better at catching claim drift (a checkable, structural comparison) than at catching things a genuinely new reader would question on grounds the author never considered. Pair it with an independent review (human or a separate AI session with no prior context) before anything goes to a real reviewer.
-Not tested at scale yet. Validated so far against one real academic proposal (18 pages) and three short synthetic test cases (two with deliberately injected overclaiming, one clean control to check for false positives) — all three synthetic cases were classified correctly. Feedback and further test cases are welcome via issues or pull requests.
-Usage
+IIT Roorkee Agentic AI programme portfolio
+
+## Programme Portfolio
+
+This repository documents my practical learning, experiments, prototypes, and applied projects undertaken as part of the **Post Graduate Certificate in Agentic AI Strategy for Business — IIT Roorkee / iHUB DivyaSampark**.
+
+The objective of this repository is not simply to document course completion. It is to develop practical capability in identifying, designing, prototyping, evaluating, and governing agentic AI solutions that can create measurable business value.
+
+My primary area of application is the use of Agentic AI in **SMEs and business transformation**.
+
+---
+
+## Learning Approach
+
+The work documented here follows a business-first approach to Agentic AI:
+
+**Business Problem → Process Analysis → AI Opportunity → Agent Design → Human-AI Decision Rights → Prototype → Testing → Measurement → Governance → Business Value**
+
+Technology is treated as an enabler of business transformation rather than an objective in itself.
+
+Particular attention is given to:
+
+- business problem definition;
+- workflow and process redesign;
+- appropriate levels of AI autonomy;
+- human-AI collaboration;
+- tool use and retrieval of authorised information;
+- memory and conversational continuity;
+- escalation and exception handling;
+- guardrails and governance;
+- measurable business outcomes;
+- evidence-based ROI.
+
+---
+
+## Current Prototype
+
+### Vehicle Repair Customer Job-Status & Follow-Up Agent
+
+The first working agent developed in this portfolio addresses customer repair-status enquiries in a vehicle-repair workshop.
+
+The business problem is that employees may repeatedly need to:
+
+1. identify the customer's repair job;
+2. retrieve its current status;
+3. check approvals, parts availability and outstanding actions;
+4. interpret the available information;
+5. respond to the customer;
+6. escalate cases requiring human authority.
+
+The prototype redesigns this workflow using an AI agent capable of reasoning over customer enquiries, retrieving authorised repair-job information through a tool, maintaining conversation context, and deciding whether an enquiry can be answered autonomously or requires human escalation.
+
+The agent is intentionally designed around **bounded autonomy**.
+
+It may handle verified routine enquiries but must escalate situations involving missing or conflicting information, compensation, contractual commitments, disputes, safety issues, legal or insurance interpretation, or other matters outside its authority.
+
+---
+
+## Prototype Architecture
+
+**Webhook → AI Agent → Language Model + Memory + Repair-Status Tool → Decision → Customer Response or Human Escalation**
+
+The prototype is being developed using **n8n** as the orchestration environment.
+
+The current repair-job dataset is anonymised/synthetic and is used solely for prototype development and testing.
+
+---
+
+## Repository Structure
+
+```text
+iit-roorkee-agentic-ai/
+│
+├── Week4/
+│   └── Lab1/
+│       ├── week4-lab1-SiddickBundhun-vehicle-repair-status-agent.json
+│       ├── system-prompt-v2.txt
+│       ├── tool-description.txt
+│       ├── data/
+│       │   └── repair-job-data.json
+│       └── test-results/
+│           ├── test-01.png
+│           ├── test-02.png
+│           ├── test-03.png
+│           ├── test-04.png
+│           ├── test-05.png
+│           ├── memory-test-before-refinement.png
+│           └── memory-test-after-refinement.png
+│
+└── Capstone/
+```
+
+The repository structure will evolve as additional programme labs and prototypes are completed.
+
+---
+
+## Evidence and Measurement
+
+Prototype performance will be assessed using documented test cases and execution evidence rather than relying only on descriptions of expected behaviour.
+
+Measures will progressively include:
+
+- autonomous handling rate;
+- human escalation rate;
+- tool-use accuracy;
+- response accuracy;
+- unsupported commitment or hallucination rate;
+- human handling time;
+- exception-handling effectiveness;
+- operational time saved;
+- solution operating cost;
+- realised business benefit.
+
+Projected benefits will be explicitly distinguished from observed results.
+
+A financial ROI claim will only be made when both realised benefits and actual solution costs can be measured with sufficient evidence.
+
+---
+
+## Long-Term Objective
+
+The longer-term objective is to build a portfolio of reusable Agentic AI business patterns and SME use cases that demonstrate how AI agents can be deployed responsibly to improve productivity, customer service, decision-making, operational effectiveness, and organisational performance.
+
+The programme will ultimately contribute to an **AI Transformation Use Case Master Library** for practical SME transformation work.
+
+---
+
+**Siddick Bundhun**  
+Business Transformation Consultant  
+Post Graduate Certificate in Agentic AI Strategy for Business  
+IIT Roorkee / iHUB DivyaSampark
 Drop the research-claim-rigor-check folder into your Claude Skills directory, or reference SKILL.md directly. Trigger it by asking Claude to check a document for academic rigor, audit it for overclaiming, or stress-test a specific claim — or let it trigger proactively whenever Claude is about to write a finding or contribution sentence in an academic document.
 License
 MIT — see LICENSE.
